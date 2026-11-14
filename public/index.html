@@ -56,6 +56,14 @@ main{max-width:520px;margin:0 auto;padding:16px}
 .qty button.add{background:var(--brand);color:#fff;border-color:var(--brand)}
 .qty span{min-width:16px;text-align:center;font-weight:700}
 .sold{opacity:.5}
+.catTabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:none}
+.catTabs::-webkit-scrollbar{display:none}
+.catTab{flex:0 0 auto;padding:8px 14px;border-radius:99px;background:var(--card);border:2px solid var(--line);color:var(--mute);font-weight:700;font-size:13px;white-space:nowrap}
+.catTab.on{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-color:var(--brand)}
+.catHeader{display:flex;align-items:center;gap:8px;margin:20px 0 10px;scroll-margin-top:12px}
+.catHeader:first-of-type{margin-top:4px}
+.catHeader b{font-family:"Baloo 2",sans-serif;font-size:19px;color:var(--brand)}
+.catHeader .line{flex:1;height:2px;background:var(--line)}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fffaf2;border-top:2px solid var(--line)}
 .bar button,.btn{width:100%;max-width:520px;display:block;margin:0 auto;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:17px;font-weight:800;box-shadow:0 3px 0 rgba(200,30,92,.3)}
 .btn:disabled,.bar button:disabled{opacity:.45;box-shadow:none}
@@ -100,6 +108,7 @@ input{width:100%;padding:13px;border:2px solid var(--line);border-radius:12px;fo
 <main>
   <div id="menuView">
     <div id="notice" class="notice hidden"></div>
+    <div id="catTabs" class="catTabs"></div>
     <div id="items"></div>
     <div id="checkout" class="sheet hidden">
       <h3>Your details</h3>
@@ -131,7 +140,7 @@ input{width:100%;padding:13px;border:2px solid var(--line);border-radius:12px;fo
     <div class="gate-card">
       <img src="/assets/yanoi-gate.png" alt="Yanoi gate — collect your order here">
       <div class="cap">📍 Pull up here to collect <span class="sticker">Yanoi Gate</span></div>
-      <a class="mapBtn" href="https://maps.app.goo.gl/smQwZcGn6G64EEKR8" target="_blank" rel="noopener">🗺️ Open in Google Maps</a>
+      <a class="mapBtn" href="https://share.google/z4PjLIQVXgt8xRcTu" target="_blank" rel="noopener">🗺️ Open in Google Maps</a>
     </div>
     <button class="link" id="newOrder">Place another order</button>
   </div>
@@ -154,8 +163,14 @@ async function loadMenu(){
   else n.classList.add('hidden');
   renderItems(); renderBar();
 }
+const slug = s => 'cat-' + s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 function renderItems(){
-  $('#items').innerHTML = menu.items.map(m => `
+  const cats = [];
+  for(const m of menu.items) if(!cats.includes(m.category)) cats.push(m.category || '');
+  $('#catTabs').innerHTML = cats.map((c,i) => `<div class="catTab${i===0?' on':''}" data-cat="${slug(c)}">${c}</div>`).join('');
+  $('#items').innerHTML = cats.map(c => `
+    <div class="catHeader" id="${slug(c)}"><b>${c}</b><span class="line"></span></div>
+    ${menu.items.filter(m => m.category === c).map(m => `
     <div class="item ${m.soldOut?'sold':''}">
       ${m.badge && !m.soldOut ? `<span class="badge">🌸 ${m.badge}</span>` : ''}
       <div class="em">${m.emoji}</div>
@@ -163,8 +178,13 @@ function renderItems(){
       <div class="qty">${m.soldOut ? '<small>Sold out</small>' :
         (cart[m.id] ? `<button data-a="-" data-id="${m.id}">−</button><span>${cart[m.id]}</span><button data-a="+" data-id="${m.id}">+</button>`
                     : `<button class="add" data-a="+" data-id="${m.id}">+</button>`)}</div>
-    </div>`).join('');
+    </div>`).join('')}`).join('');
 }
+$('#catTabs').addEventListener('click', e => {
+  const t = e.target.closest('.catTab'); if(!t) return;
+  document.querySelectorAll('.catTab').forEach(x => x.classList.toggle('on', x===t));
+  document.getElementById(t.dataset.cat)?.scrollIntoView({ behavior:'smooth', block:'start' });
+});
 $('#items').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   const id = b.dataset.id, total = Object.values(cart).reduce((a,c)=>a+c,0);
