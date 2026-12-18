@@ -7,6 +7,12 @@ module.exports = {
   maxActiveOrders: 8,           // orders being made at once; above this the page says "busy"
   pendingExpiryMinutes: 15,     // unpaid checkouts are dropped after this long
   menu: [
+    // ---- Hot Bites ----
+    { id: 'long-fries', category: 'Hot Bites', name: 'Long Fries', desc: '10-12 inch crispy fries', price: 149, emoji: '🍟' },
+
+    // ---- Combo Deals ----
+    { id: 'noi-combo', category: 'Combo Deals', name: 'Noi Combo (Long Fries + Noi Cold Coffee)', desc: 'Long fries with a Noi Cold Coffee — was ₹228', price: 199, emoji: '🍟☕', badge: 'Combo' },
+
     // ---- Chai ----
     { id: 'shoga-ginger',  category: 'Chai', name: 'Shoga Ginger',  desc: 'Spiced sips for winter days', price: 57, emoji: '🍵🫚' },
     { id: 'hana-elaichi',  category: 'Chai', name: 'Hana Elaichi',  desc: 'Spiced sips for winter days', price: 57, emoji: '🍵🌿' },
@@ -15,9 +21,6 @@ module.exports = {
     // ---- Hot Corner ----
     { id: 'hot-chocolate',  category: 'Hot Corner', name: 'Hot Chocolate',  desc: 'Warm sips, happier moments', price: 89, emoji: '🍫☕' },
     { id: 'noi-hot-coffee', category: 'Hot Corner', name: 'Noi Hot Coffee', desc: 'Warm sips, happier moments', price: 57, emoji: '☕' },
-
-    // ---- Hot Bites ----
-    { id: 'long-fries', category: 'Hot Bites', name: 'Long Fries', desc: '10-12 inch crispy fries', price: 149, emoji: '🍟' },
 
     // ---- Boba Drinks (Medium / Large) ----
     { id: 'firekissed-guava-m', category: 'Boba Drinks', name: 'Firekissed Guava (Medium)', desc: 'Boba tea', price: 79,  emoji: '🧋🔥' },
@@ -84,10 +87,7 @@ module.exports = {
     // ---- Desserts ----
     { id: 'brownie-affogato',     category: 'Desserts', name: 'Brownie Affogato',          desc: 'Sweet endings, made special', price: 129, emoji: '🍫☕' },
     { id: 'brownie-ice-cream',    category: 'Desserts', name: 'Brownie with Ice Cream',    desc: 'Sweet endings, made special', price: 109, emoji: '🍫🍨' },
-    { id: 'gulabjamun-ice-cream', category: 'Desserts', name: 'Gulabjamun with Ice Cream', desc: 'Sweet endings, made special', price: 89,  emoji: '🍡🍨' },
-
-    // ---- Combo Deals ----
-    { id: 'noi-combo', category: 'Combo Deals', name: 'Noi Combo (Long Fries + Noi Cold Coffee)', desc: 'Long fries with a Noi Cold Coffee — was ₹228', price: 199, emoji: '🍟☕', badge: 'Combo' }
+    { id: 'gulabjamun-ice-cream', category: 'Desserts', name: 'Gulabjamun with Ice Cream', desc: 'Sweet endings, made special', price: 89,  emoji: '🍡🍨' }
   ],
   // Secrets come from environment variables, never hard-code them here.
   staffPin: process.env.STAFF_PIN || '1234',
