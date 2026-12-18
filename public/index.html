@@ -94,19 +94,22 @@ input{width:100%;padding:13px;border:2px solid var(--line);border-radius:12px;fo
   <span class="petal" style="left:80%;animation-duration:7.5s;animation-delay:1s">🌸</span>
   <span class="petal" style="left:45%;animation-duration:5.5s;animation-delay:2s">🌸</span>
   <span class="petal" style="left:65%;animation-duration:8s;animation-delay:.5s">🌸</span>
-  <div class="kicker">ヤノイ・カフェ</div>
   <h1><span id="brand">Yanoi</span> <span class="stamp"><img src="/assets/mascot.png" alt="Yanoi mascot"></span></h1>
-  <div class="jp">コーヒー・デザート・くじ引き</div>
   <p>Order rn, we got you at the gate 🚗💨</p>
   <span class="pill" id="promise">⏱ Ready in 5 minutes</span>
   <br><span class="hook">⏱️ 5 MINS OR A FREE SOFT SERVE 🍦, NO CAP</span>
   <div class="bubbles">
-    <span class="bubble">かわいい! KAWAII</span>
-    <span class="bubble">おいしい! OISHII</span>
+    <span class="bubble">KAWAII</span>
+    <span class="bubble">OISHII</span>
   </div>
 </header>
 <main>
   <div id="menuView">
+    <div class="gate-card">
+      <img src="/assets/yanoi-gate.png" alt="Yanoi storefront">
+      <div class="cap">📍 Find us here <span class="sticker">Yanoi</span></div>
+      <a class="mapBtn" href="https://maps.app.goo.gl/smQwZcGn6G64EEKR8" target="_blank" rel="noopener">🗺️ Open in Google Maps</a>
+    </div>
     <div id="notice" class="notice hidden"></div>
     <div id="catTabs" class="catTabs"></div>
     <div id="items"></div>
@@ -140,7 +143,7 @@ input{width:100%;padding:13px;border:2px solid var(--line);border-radius:12px;fo
     <div class="gate-card">
       <img src="/assets/yanoi-gate.png" alt="Yanoi gate — collect your order here">
       <div class="cap">📍 Pull up here to collect <span class="sticker">Yanoi Gate</span></div>
-      <a class="mapBtn" href="https://share.google/z4PjLIQVXgt8xRcTu" target="_blank" rel="noopener">🗺️ Open in Google Maps</a>
+      <a class="mapBtn" href="https://maps.app.goo.gl/smQwZcGn6G64EEKR8" target="_blank" rel="noopener">🗺️ Open in Google Maps</a>
     </div>
     <button class="link" id="newOrder">Place another order</button>
   </div>
@@ -193,14 +196,16 @@ $('#items').addEventListener('click', e => {
   renderItems(); renderBar();
 });
 const cartTotal = () => menu.items.reduce((s,m)=>s+(cart[m.id]||0)*m.price,0);
+const cartGST = () => Math.round(cartTotal() * (menu.gstPercent||0) / 100);
+const cartGrandTotal = () => cartTotal() + cartGST();
 const cartCount = () => Object.values(cart).reduce((a,c)=>a+c,0);
 function renderBar(){
   const cta = $('#cta'), n = cartCount();
   if(stage==='menu'){
     cta.disabled = !n || !menu.accepting;
-    cta.textContent = n ? `Continue · ${n} item${n>1?'s':''} · ${rupee(cartTotal())}` : 'Add items to order';
+    cta.textContent = n ? `Continue · ${n} item${n>1?'s':''} · ${rupee(cartGrandTotal())}` : 'Add items to order';
   } else {
-    cta.disabled = false; cta.textContent = `Pay ${rupee(cartTotal())} with UPI`;
+    cta.disabled = false; cta.textContent = `Pay ${rupee(cartGrandTotal())} with UPI`;
   }
 }
 function showErr(m){ const e=$('#err'); e.textContent=m; e.classList.toggle('hidden',!m); }
@@ -216,7 +221,10 @@ document.querySelectorAll('.vbtn').forEach(b => b.addEventListener('click', () =
 $('#cta').onclick = async () => {
   if(stage==='menu'){
     stage='checkout';
-    $('#summary').innerHTML = menu.items.filter(m=>cart[m.id]).map(m=>`<div class="row"><span>${cart[m.id]} × ${m.name}</span><span>${rupee(cart[m.id]*m.price)}</span></div>`).join('') + `<div class="row"><b>Total</b><b>${rupee(cartTotal())}</b></div>`;
+    $('#summary').innerHTML = menu.items.filter(m=>cart[m.id]).map(m=>`<div class="row"><span>${cart[m.id]} × ${m.name}</span><span>${rupee(cart[m.id]*m.price)}</span></div>`).join('')
+      + `<div class="row"><span>Subtotal</span><span>${rupee(cartTotal())}</span></div>`
+      + (menu.gstPercent ? `<div class="row"><span>GST (${menu.gstPercent}%)</span><span>${rupee(cartGST())}</span></div>` : '')
+      + `<div class="row"><b>Total</b><b>${rupee(cartGrandTotal())}</b></div>`;
     $('#items').classList.add('hidden'); $('#notice').classList.add('hidden'); $('#checkout').classList.remove('hidden');
     $('#name').value = store.get('yn_name')||''; $('#phone').value = store.get('yn_phone')||'';
     renderBar(); scrollTo(0,0); return;
@@ -275,7 +283,9 @@ function applyOrder(o){
   currentOrder = o; offset = o.now - Date.now();
   $('#tNum').textContent = '#'+o.number;
   $('#rn').textContent = '#'+o.number;
-  $('#tItems').innerHTML = o.items.map(i=>`<div class="row"><span>${i.qty} × ${i.name}</span></div>`).join('');
+  $('#tItems').innerHTML = o.items.map(i=>`<div class="row"><span>${i.qty} × ${i.name}</span></div>`).join('')
+    + (o.gst ? `<div class="row"><span>Subtotal</span><span>${rupee(o.subtotal)}</span></div><div class="row"><span>GST (${o.gstPercent}%)</span><span>${rupee(o.gst)}</span></div>` : '')
+    + `<div class="row"><b>Total paid</b><b>${rupee(o.total)}</b></div>`;
   const order = ['paid','preparing','ready','collected'], idx = order.indexOf(o.status);
   document.querySelectorAll('#steps div').forEach(d => d.classList.toggle('on', order.indexOf(d.dataset.s) <= idx));
   const msg = {paid:'Order received. We are on it!', preparing:'Making your order…', ready:'Ready at the door!', collected:'Collected. Enjoy!'};
