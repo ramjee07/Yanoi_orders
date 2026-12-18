@@ -3,6 +3,7 @@
 module.exports = {
   brand: 'Yanoi',
   promiseSeconds: 300,          // the "ready in 5 minutes" promise
+  gstPercent: 5,                // added on top of item prices at checkout, not shown on the menu itself
   maxActiveOrders: 8,           // orders being made at once; above this the page says "busy"
   pendingExpiryMinutes: 15,     // unpaid checkouts are dropped after this long
   menu: [
@@ -14,20 +15,20 @@ module.exports = {
     { id: 'biscoff-coffee',        category: 'Cold Coffees', name: 'Biscoff Coffee',                   desc: 'Bold, smooth, ice cold',   price: 149, emoji: '☕🍪' },
 
     // ---- Boba Drinks ----
-    { id: 'yuzu-bloom',       category: 'Boba Drinks', name: 'Yuzu Bloom',       desc: 'Boba tea', price: 199, emoji: '🧋🍋' },
-    { id: 'crimson-bloom',    category: 'Boba Drinks', name: 'Crimson Bloom',    desc: 'Boba tea', price: 159, emoji: '🧋🌺' },
+    { id: 'yuzu-bloom',       category: 'Boba Drinks', name: 'Yuzu Bloom',       desc: 'Boba tea', price: 69,  emoji: '🧋🍋' },
+    { id: 'crimson-bloom',    category: 'Boba Drinks', name: 'Crimson Bloom',    desc: 'Boba tea', price: 59,  emoji: '🧋🌺' },
     { id: 'firekissed-guava', category: 'Boba Drinks', name: 'Firekissed Guava', desc: 'Boba tea', price: 109, emoji: '🧋🔥' },
-    { id: 'mango-matsuri',    category: 'Boba Drinks', name: 'Mango Matsuri',    desc: 'Boba tea', price: 79,  emoji: '🧋🥭' },
+    { id: 'mango-matsuri',    category: 'Boba Drinks', name: 'Mango Matsuri',    desc: 'Boba tea', price: 69,  emoji: '🧋🥭' },
     { id: 'passion-pop',      category: 'Boba Drinks', name: 'Passion Pop',      desc: 'Boba tea', price: 109, emoji: '🧋🍈' },
-    { id: 'naughty-mango',    category: 'Boba Drinks', name: 'Naughty Mango',    desc: 'Boba tea', price: 139, emoji: '🧋🥭' },
+    { id: 'naughty-mango',    category: 'Boba Drinks', name: 'Naughty Mango',    desc: 'Boba tea', price: 69,  emoji: '🧋🥭' },
 
     // ---- Iced Tea ----
-    { id: 'kyoto-natsu-lemon', category: 'Iced Tea', name: 'Kyoto Natsu Lemon', desc: 'Iced tea', price: 149, emoji: '🍋🧊' },
-    { id: 'peach-blossom',     category: 'Iced Tea', name: 'Peach Blossom',     desc: 'Iced tea', price: 69,  emoji: '🍑🍵' },
+    { id: 'kyoto-natsu-lemon', category: 'Iced Tea', name: 'Kyoto Natsu Lemon', desc: 'Iced tea', price: 49, emoji: '🍋🧊' },
+    { id: 'peach-blossom',     category: 'Iced Tea', name: 'Peach Blossom',     desc: 'Iced tea', price: 49, emoji: '🍑🍵' },
 
     // ---- Refreshers ----
-    { id: 'tokyo-natsu-lemon',  category: 'Refreshers', name: 'Tokyo Natsu Lemon',  desc: 'Refresher', price: 149, emoji: '🍋🥤' },
-    { id: 'indie-masala-lemon', category: 'Refreshers', name: 'Indie Masala Lemon', desc: 'Refresher', price: 149, emoji: '🌶️🥤' },
+    { id: 'tokyo-natsu-lemon',  category: 'Refreshers', name: 'Tokyo Natsu Lemon',  desc: 'Refresher', price: 29, emoji: '🍋🥤' },
+    { id: 'indie-masala-lemon', category: 'Refreshers', name: 'Indie Masala Lemon', desc: 'Refresher', price: 29, emoji: '🌶️🥤' },
 
     // ---- Sundaes ----
     { id: 'mango-sunkissed',    category: 'Sundaes', name: 'Mango Sunkissed', desc: 'Cool, sweet, delightful', price: 79,  emoji: '🍨🥭' },
@@ -49,6 +50,10 @@ module.exports = {
 
     // ---- Soft Serve ----
     { id: 'yanoi-soft-cloud', category: 'Soft Serve', name: 'Yanoi Soft Cloud', desc: 'Upgrade to choco cone +₹10', price: 29, emoji: '🍦' },
+
+    // ---- Fries ----
+    { id: 'long-fries', category: 'Fries', name: 'Long Fries',  desc: '10-12 inch crispy fries', price: 149, emoji: '🍟' },
+    { id: 'noii-combo', category: 'Fries', name: 'Noii Combo (Long Fries + Noi Cold Coffee)', desc: 'Long fries with a Noi Cold Coffee', price: 199, emoji: '🍟☕', badge: 'Combo' },
 
     // ---- Hot Corner ----
     { id: 'noi-hot-coffee', category: 'Hot Corner', name: 'Noi Hot Coffee', desc: 'Warm sips, happier moments', price: 57, emoji: '☕' },
