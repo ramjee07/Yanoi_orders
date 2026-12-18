@@ -39,9 +39,27 @@ a.ghost{text-decoration:none;display:inline-flex;align-items:center;justify-cont
 .htable th{color:var(--mute);text-transform:uppercase;font-size:11px;letter-spacing:.5px}
 .htable tr:last-child td{border-bottom:0}
 .safeNote{color:var(--mute);font-size:12px;margin:10px 2px 0}
+
+/* ---- Silent receipt printing (see notes near printTicket() in the script) ---- */
+#printArea{display:none}
+@media print{
+  @page{ size: 80mm auto; margin: 3mm } /* change 80mm to 58mm if your roll is the narrower kind */
+  body *{ visibility:hidden }
+  #printArea, #printArea *{ visibility:visible }
+  #printArea{ display:block; position:absolute; top:0; left:0; width:100%; font-family:"Courier New",monospace; color:#000; background:#fff }
+  .pt-center{ text-align:center }
+  .pt-right{ text-align:right }
+  .pt-row{ display:flex; justify-content:space-between; gap:6px }
+  .pt-dash{ border-top:1px dashed #000; margin:4px 0 }
+  .pt-h1{ font-size:16px; font-weight:800 }
+  .pt-h2{ font-size:13px; font-weight:800; margin-top:4px }
+  .pt-sm{ font-size:11px }
+  .pt-total{ font-size:14px; font-weight:800 }
+}
 </style>
 </head>
 <body>
+<div id="printArea"></div>
 <div id="login">
   <h1>Yanoi Staff</h1>
   <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autofocus>
@@ -106,6 +124,7 @@ async function login(p){
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); connect();
   const csvUrl = '/api/staff/orders/export.csv?pin=' + encodeURIComponent(pin);
   $('#exportBtn').href = csvUrl; $('#exportBtn2').href = csvUrl;
+  checkPrintQueue(); // in case orders were waiting to print before this screen was open
   beep(); // quick confirmation blip so staff know sound is live
 }
 $('#go').onclick = () => { unlockAudio(); login($('#pin').value); };
@@ -117,7 +136,7 @@ function connect(){
   es = new EventSource('/api/staff/stream?pin=' + encodeURIComponent(pin));
   es.onopen = () => $('#conn').textContent = '● live';
   es.onerror = () => $('#conn').textContent = '○ reconnecting…';
-  es.addEventListener('snapshot', e => { snap = JSON.parse(e.data); offset = snap.now - Date.now(); render(); });
+  es.addEventListener('snapshot', e => { snap = JSON.parse(e.data); offset = snap.now - Date.now(); render(); checkPrintQueue(); });
 }
 function beep(){
   // A short original cheerful jingle for "new order!" — not based on any existing song.
@@ -147,6 +166,67 @@ function beep(){
     });
   }catch(_){}
 }
+
+// ---- Silent receipt printing, straight from this screen ----
+// This needs two things done once on the till PC, or every order will pop up
+// Windows' print dialog instead of printing quietly:
+//   1. Launch Chrome with the --kiosk-printing flag (see the setup note I sent
+//      alongside this file for the exact shortcut change).
+//   2. Set your receipt printer as the computer's DEFAULT printer — kiosk
+//      printing always sends to whichever printer is default; there's no
+//      "pick a printer" popup to choose a different one.
+// With both of those done, no separate print-agent program is needed at all.
+let printBusy = false;
+function vehicleLine(o){
+  if(o.vehicleType === 'walk') return 'Walking in';
+  if(o.vehicleType === '2w') return '2-Wheeler  ****' + (o.vehiclePlate || '');
+  if(o.vehicleType === '4w') return '4-Wheeler  ****' + (o.vehiclePlate || '');
+  return '';
+}
+function ticketHtml(o){
+  const when = new Date(o.paidAt).toLocaleString('en-IN', { timeZone:'Asia/Kolkata', dateStyle:'medium', timeStyle:'short' });
+  const items = o.items.map(i => `<div class="pt-row"><span>${i.qty} x ${i.name}</span><span>${rupee(i.price*i.qty)}</span></div>`).join('');
+  const veh = vehicleLine(o);
+  return `
+    <div class="pt-center pt-h1">YANOI</div>
+    <div class="pt-center pt-sm">Order &amp; Collect</div>
+    <div class="pt-center pt-h2">Order #${o.number}</div>
+    <div class="pt-center pt-sm">${when}</div>
+    <div class="pt-dash"></div>
+    ${items}
+    <div class="pt-dash"></div>
+    ${o.gst ? `<div class="pt-row pt-sm"><span>Subtotal</span><span>${rupee(o.subtotal)}</span></div>
+    <div class="pt-row pt-sm"><span>GST (${o.gstPercent}%)</span><span>${rupee(o.gst)}</span></div>` : ''}
+    <div class="pt-row pt-total"><span>TOTAL</span><span>${rupee(o.total)}</span></div>
+    <div style="margin-top:8px">Name:  ${o.name}<br>Phone: ${o.phone}${veh ? '<br>Ride:  '+veh : ''}</div>
+    <div class="pt-center pt-h2" style="margin-top:8px">Collect at the Yanoi gate</div>
+  `;
+}
+function printOne(o){
+  return new Promise(resolve => {
+    $('#printArea').innerHTML = ticketHtml(o);
+    const done = () => { window.removeEventListener('afterprint', done); resolve(); };
+    window.addEventListener('afterprint', done);
+    setTimeout(done, 3000); // belt-and-suspenders, in case afterprint never fires
+    window.print();
+  });
+}
+async function checkPrintQueue(){
+  if(printBusy || !pin) return;
+  printBusy = true;
+  try{
+    const r = await fetch('/api/staff/print-queue', { headers:{'x-staff-pin':pin} });
+    if(r.ok){
+      const todo = await r.json();
+      for(const o of todo){
+        await printOne(o);
+        await fetch(`/api/staff/orders/${o.id}/printed`, { method:'POST', headers:{'x-staff-pin':pin} });
+      }
+    }
+  }catch(_){ /* nothing printed this time; the next check will pick it back up */ }
+  printBusy = false;
+}
+setInterval(checkPrintQueue, 5000); // belt-and-suspenders alongside the snapshot-triggered check below
 
 function card(o, btnLabel, next){
   const items = o.items.map(i => `${i.qty} × ${i.name}`).join('<br>');
