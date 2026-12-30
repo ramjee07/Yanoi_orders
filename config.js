@@ -89,6 +89,20 @@ module.exports = {
     { id: 'brownie-ice-cream',    category: 'Desserts', name: 'Brownie with Ice Cream',    desc: 'Sweet endings, made special', price: 109, emoji: '🍫🍨' },
     { id: 'gulabjamun-ice-cream', category: 'Desserts', name: 'Gulabjamun with Ice Cream', desc: 'Sweet endings, made special', price: 89,  emoji: '🍡🍨' }
   ],
+  // ---- Sector 66 outlet: coin & teddy tracking for the claw machines ----
+  // This is a separate screen (/sector66) with its own PIN, independent of the main staff screen.
+  sector66: {
+    pin: process.env.SECTOR66_PIN || '6600',
+    machines: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'],
+    // Coin packages sold at the counter — shown as buttons on the Sector 66 billing screen.
+    packages: [
+      { id: '1-100',  coins: 1,  amount: 100 },
+      { id: '4-300',  coins: 4,  amount: 300 },
+      { id: '7-500',  coins: 7,  amount: 500 },
+      { id: '15-1000', coins: 15, amount: 1000 }
+    ]
+  },
+
   // Secrets come from environment variables, never hard-code them here.
   staffPin: process.env.STAFF_PIN || '1234',
   razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
