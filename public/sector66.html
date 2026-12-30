@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sector 66 – Coin &amp; Teddy Tracker</title>
+<style>
+:root{--bg:#14101f;--card:#211a33;--ink:#f5f1ff;--mute:#a79fc0;--brand:#8b5cf6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--line:#352b50}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:#0d0a16;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{margin:0;font-size:18px;flex:1;min-width:160px}
+.stat{background:var(--card);border-radius:10px;padding:6px 12px;font-size:13px;color:var(--mute)}.stat b{display:block;font-size:18px;color:var(--ink)}
+button{border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;color:#fff;background:var(--brand);cursor:pointer}
+button.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+a.ghost{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:14px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:1px}
+#login{max-width:320px;margin:20vh auto;text-align:center}
+#login input{width:100%;padding:14px;font-size:22px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);letter-spacing:6px;margin:12px 0}
+.hidden{display:none}
+.machGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.machCell{background:#17122a;border:1px solid var(--line);border-radius:10px;padding:10px}
+.machCell .mName{font-weight:800;font-size:15px;margin-bottom:6px}
+.machCell label{display:block;font-size:11px;color:var(--mute);margin-top:6px}
+.machCell input{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;margin-top:2px}
+.pkgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pkgBtn{background:#17122a;border:2px solid var(--brand);border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer;color:var(--ink)}
+.pkgBtn:active{background:var(--brand)}
+.pkgBtn .big{font-size:22px;font-weight:800}
+.pkgBtn .sm{font-size:12px;color:var(--mute);margin-top:4px}
+.entryRow{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+.entryRow:last-child{border-bottom:0}
+.htable{width:100%;border-collapse:collapse}
+.htable th,.htable td{padding:8px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+.htable th{color:var(--mute);text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+.ok-badge{color:var(--ok);font-weight:700}.bad-badge{color:var(--bad);font-weight:700}
+.note{color:var(--mute);font-size:12px;margin-top:8px}
+.banner{background:#3a2a0d;border:1px solid var(--warn);color:#fde68a;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.err{color:#fca5a5;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>Sector 66</h1>
+  <div style="color:var(--mute);font-size:13px">Coin &amp; Teddy Tracker</div>
+  <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autofocus>
+  <button id="go" style="width:100%">Enter</button>
+  <div id="lerr" class="err"></div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="top">
+    <h1>🧸 Sector 66 — Coin &amp; Teddy Tracker</h1>
+    <div class="stat">Today<b id="sDate">–</b></div>
+    <div class="stat">Coins sold today<b id="sCoins">0</b></div>
+    <div class="stat">Revenue today<b id="sRev">₹0</b></div>
+    <a id="billingCsv" class="ghost" href="#" target="_blank">⬇️ Billing CSV</a>
+    <a id="openingCsv" class="ghost" href="#" target="_blank">⬇️ Coin/Teddy CSV</a>
+    <a id="reconCsv" class="ghost" href="#" target="_blank">⬇️ Reconciliation CSV</a>
+  </div>
+
+  <div class="wrap">
+    <div id="openBanner" class="banner hidden">⚠️ Today's opening coin &amp; teddy count hasn't been entered yet. Do this before you start selling coins for the day.</div>
+
+    <div class="card">
+      <h2 id="openingTitle">Opening count — today</h2>
+      <div class="machGrid" id="machGrid"></div>
+      <div class="row" style="margin-top:12px">
+        <button id="saveOpening">Save opening count</button>
+        <span id="openingSavedNote" class="note"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Record a coin sale</h2>
+      <div class="pkgGrid" id="pkgGrid"></div>
+      <div id="billErr" class="err"></div>
+    </div>
+
+    <div class="card">
+      <h2>Today's sales</h2>
+      <div id="todayEntries"><div class="note">No sales recorded yet today.</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Reconciliation — coins billed vs. coins counted</h2>
+      <div class="note" style="margin-bottom:10px">Each row compares coins sold at the counter during a period against how much the machines' coin counts actually went up by, based on the opening counts entered on each end of that period.</div>
+      <div style="overflow-x:auto">
+      <table class="htable">
+        <thead><tr><th>Period</th><th>Coins billed</th><th>Coins counted</th><th>Difference</th><th>Match</th></tr></thead>
+        <tbody id="reconBody"><tr><td colspan="5" class="note">Not enough opening counts yet — need at least two days entered.</td></tr></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let pin = '';
+let STATE = null;
+
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s); }
+
+$('#go').onclick = login;
+$('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+async function login(){
+  const p = $('#pin').value.trim();
+  if (!p) return;
+  try {
+    const r = await fetch('/api/sector66/state', { headers: { 'x-staff-pin': p } });
+    if (!r.ok) { $('#lerr').textContent = 'Wrong PIN'; return; }
+    pin = p;
+    STATE = await r.json();
+    $('#login').classList.add('hidden');
+    $('#app').classList.remove('hidden');
+    buildMachineGrid();
+    buildPackageGrid();
+    render();
+    setInterval(refresh, 8000);
+  } catch (e) { $('#lerr').textContent = 'Could not connect.'; }
+}
+
+async function refresh(){
+  try {
+    const r = await fetch('/api/sector66/state', { headers: { 'x-staff-pin': pin } });
+    if (!r.ok) return;
+    STATE = await r.json();
+    render();
+  } catch (e) {}
+}
+
+function buildMachineGrid(){
+  const g = $('#machGrid'); g.innerHTML = '';
+  for (const m of STATE.machines) {
+    const cell = document.createElement('div');
+    cell.className = 'machCell';
+    cell.innerHTML = `
+      <div class="mName">Machine ${m.toUpperCase()}</div>
+      <label>Coins in machine</label>
+      <input type="number" min="0" inputmode="numeric" data-m="${m}" data-f="coins">
+      <label>Teddies in machine</label>
+      <input type="number" min="0" inputmode="numeric" data-m="${m}" data-f="teddies">
+    `;
+    g.appendChild(cell);
+  }
+}
+
+function buildPackageGrid(){
+  const g = $('#pkgGrid'); g.innerHTML = '';
+  for (const p of STATE.packages) {
+    const b = document.createElement('div');
+    b.className = 'pkgBtn';
+    b.innerHTML = `<div class="big">${p.coins} coin${p.coins > 1 ? 's' : ''}</div><div class="sm">₹${p.amount}</div>`;
+    b.onclick = () => recordSale(p.id, b);
+    g.appendChild(b);
+  }
+}
+
+async function recordSale(pkgId, btn){
+  $('#billErr').textContent = '';
+  btn.style.opacity = '0.5';
+  try {
+    const r = await fetch('/api/sector66/billing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-staff-pin': pin },
+      body: JSON.stringify({ pkg: pkgId })
+    });
+    const j = await r.json();
+    if (!r.ok) { $('#billErr').textContent = j.error || 'Could not record sale.'; return; }
+    await refresh();
+  } catch (e) { $('#billErr').textContent = 'Could not connect.'; }
+  finally { btn.style.opacity = '1'; }
+}
+
+$('#saveOpening').onclick = async () => {
+  const counts = {};
+  for (const m of STATE.machines) {
+    const coins = document.querySelector(`input[data-m="${m}"][data-f="coins"]`).value;
+    const teddies = document.querySelector(`input[data-m="${m}"][data-f="teddies"]`).value;
+    counts[m] = { coins: Number(coins), teddies: Number(teddies) };
+  }
+  try {
+    const r = await fetch('/api/sector66/opening', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-staff-pin': pin },
+      body: JSON.stringify({ counts })
+    });
+    const j = await r.json();
+    if (!r.ok) { $('#openingSavedNote').textContent = j.error || 'Could not save.'; $('#openingSavedNote').className='err'; return; }
+    $('#openingSavedNote').className = 'note';
+    $('#openingSavedNote').textContent = 'Saved ✓';
+    await refresh();
+  } catch (e) { $('#openingSavedNote').textContent = 'Could not connect.'; }
+};
+
+function fillOpeningInputs(counts){
+  if (!counts) return;
+  for (const m of STATE.machines) {
+    const c = counts[m] || {};
+    const ci = document.querySelector(`input[data-m="${m}"][data-f="coins"]`);
+    const ti = document.querySelector(`input[data-m="${m}"][data-f="teddies"]`);
+    if (ci && c.coins != null) ci.value = c.coins;
+    if (ti && c.teddies != null) ti.value = c.teddies;
+  }
+}
+
+function render(){
+  $('#sDate').textContent = STATE.today;
+  $('#sCoins').textContent = STATE.todayBilling.coins;
+  $('#sRev').textContent = '₹' + STATE.todayBilling.amount;
+
+  $('#billingCsv').href = `/api/sector66/billing.csv?pin=${encodeURIComponent(pin)}`;
+  $('#openingCsv').href = `/api/sector66/opening.csv?pin=${encodeURIComponent(pin)}`;
+  $('#reconCsv').href = `/api/sector66/reconciliation.csv?pin=${encodeURIComponent(pin)}`;
+
+  if (STATE.todayOpening) {
+    $('#openBanner').classList.add('hidden');
+    $('#openingTitle').textContent = `Opening count — today (${STATE.today}) — already saved, editing will overwrite it`;
+    fillOpeningInputs(STATE.todayOpening);
+  } else {
+    $('#openBanner').classList.remove('hidden');
+    $('#openingTitle').textContent = `Opening count — today (${STATE.today})`;
+    if (STATE.lastOpening) fillOpeningInputs(STATE.lastOpening); // prefill with last known counts as a starting point
+  }
+
+  const te = $('#todayEntries');
+  if (!STATE.todayBilling.entries.length) {
+    te.innerHTML = '<div class="note">No sales recorded yet today.</div>';
+  } else {
+    te.innerHTML = STATE.todayBilling.entries.map(e => {
+      const pkg = STATE.packages.find(p => p.id === e.pkg);
+      const time = new Date(e.ts).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+      return `<div class="entryRow"><span>${time} — ${pkg ? pkg.coins : '?'} coins</span><span>₹${e.amount}</span></div>`;
+    }).join('');
+  }
+
+  const rb = $('#reconBody');
+  if (!STATE.reconciliation.length) {
+    rb.innerHTML = '<tr><td colspan="5" class="note">Not enough opening counts yet — need at least two days entered.</td></tr>';
+  } else {
+    rb.innerHTML = STATE.reconciliation.slice().reverse().map(r => `
+      <tr>
+        <td>${r.periodStart} → ${r.periodEnd}</td>
+        <td>${r.coinsBilled}</td>
+        <td>${r.coinsCounted}</td>
+        <td>${r.difference}</td>
+        <td>${r.match ? '<span class="ok-badge">✓ Match</span>' : '<span class="bad-badge">✗ ' + (r.difference > 0 ? r.difference + ' short' : Math.abs(r.difference) + ' extra') + '</span>'}</td>
+      </tr>
+    `).join('');
+  }
+}
+</script>
+</body>
+</html>
