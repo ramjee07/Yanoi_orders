@@ -349,6 +349,8 @@ app.get('/api/sector66/state', s66Auth, (req, res) => {
 });
 app.post('/api/sector66/opening', s66Auth, (req, res) => {
   const date = (req.body && req.body.date) || istDay();
+  // Locked once saved: this is what the reconciliation math is checked against, so it must never be editable afterwards.
+  if (s66.opening[date]) return res.status(409).json({ error: `The opening count for ${date} is already saved and can't be changed.` });
   const counts = (req.body && req.body.counts) || {};
   const clean = {};
   for (const m of config.sector66.machines) {
@@ -358,7 +360,7 @@ app.post('/api/sector66/opening', s66Auth, (req, res) => {
     if (!(coins >= 0) || !(teddies >= 0)) return res.status(400).json({ error: `Enter a valid coin and teddy count for machine ${m.toUpperCase()}.` });
     clean[m] = { coins, teddies };
   }
-  s66.opening[date] = { ...clean, enteredAt: Date.now() };
+  s66.opening[date] = { ...clean, enteredAt: Date.now(), locked: true };
   s66Save();
   res.json({ ok: true, date, opening: s66.opening[date] });
 });
