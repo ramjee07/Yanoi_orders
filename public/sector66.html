@@ -179,6 +179,7 @@ async function recordSale(pkgId, btn){
 }
 
 $('#saveOpening').onclick = async () => {
+  if (STATE.todayOpening) return; // locked — nothing to send, the button is disabled anyway
   const counts = {};
   for (const m of STATE.machines) {
     const coins = document.querySelector(`input[data-m="${m}"][data-f="coins"]`).value;
@@ -219,14 +220,25 @@ function render(){
   $('#openingCsv').href = `/api/sector66/opening.csv?pin=${encodeURIComponent(pin)}`;
   $('#reconCsv').href = `/api/sector66/reconciliation.csv?pin=${encodeURIComponent(pin)}`;
 
+  const machInputs = document.querySelectorAll('#machGrid input');
   if (STATE.todayOpening) {
     $('#openBanner').classList.add('hidden');
-    $('#openingTitle').textContent = `Opening count — today (${STATE.today}) — already saved, editing will overwrite it`;
+    $('#openingTitle').textContent = `Opening count — today (${STATE.today}) — 🔒 saved and locked, cannot be changed`;
     fillOpeningInputs(STATE.todayOpening);
+    machInputs.forEach(i => i.disabled = true);
+    $('#saveOpening').disabled = true;
+    $('#saveOpening').textContent = 'Locked for today';
+    $('#saveOpening').style.opacity = '0.5';
+    $('#saveOpening').style.cursor = 'not-allowed';
   } else {
     $('#openBanner').classList.remove('hidden');
     $('#openingTitle').textContent = `Opening count — today (${STATE.today})`;
-    if (STATE.lastOpening) fillOpeningInputs(STATE.lastOpening); // prefill with last known counts as a starting point
+    machInputs.forEach(i => i.disabled = false);
+    $('#saveOpening').disabled = false;
+    $('#saveOpening').textContent = 'Save opening count';
+    $('#saveOpening').style.opacity = '1';
+    $('#saveOpening').style.cursor = 'pointer';
+    if (STATE.lastOpening) fillOpeningInputs(STATE.lastOpening); // prefill with last known counts as a starting point — still editable until saved
   }
 
   const te = $('#todayEntries');
