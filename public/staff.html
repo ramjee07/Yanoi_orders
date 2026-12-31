@@ -115,7 +115,7 @@ a.ghost{text-decoration:none;display:inline-flex;align-items:center;justify-cont
     <thead><tr><th>Ingredient</th><th>Quantity</th></tr></thead>
     <tbody id="recipeBody"></tbody>
   </table>
-  <div class="safeNote">Based on the recipe for 1 kg of peeled, mashed potato: 140 g potato starch, 60 g cornflour, 19 g sugar, and salt (converted here to grams using 1 tsp table salt ≈ 6 g — originally written as 1¾–1⅛ tsp). Everything above scales automatically to whatever weight of mashed potato you enter.</div>
+  <div class="safeNote">Based on the recipe for 1 kg of peeled, mashed potato: 140 g potato starch, 60 g cornflour, 19 g salt, and sugar (converted here to grams using 1 tsp table sugar ≈ 6 g — originally written as 1¾–1⅛ tsp, before salt and sugar were swapped). Everything above scales automatically to whatever weight of mashed potato you enter.</div>
 </div>
 
 <script>
@@ -323,7 +323,7 @@ $('#histBtn').onclick = openHistory;
 $('#histClose').onclick = () => { $('#historyView').classList.add('hidden'); $('#app').classList.remove('hidden'); };
 
 // ---- Potato mix calculator: scales the 1kg recipe to whatever weight of mashed potato is on hand ----
-const RECIPE_PER_KG = { 'Mashed potato': 1000, 'Potato starch': 140, 'Cornflour': 60, 'Sugar': 19, 'Salt': { low: 6.75, high: 10.5 } };
+const RECIPE_PER_KG = { 'Mashed potato': 1000, 'Potato starch': 140, 'Cornflour': 60, 'Sugar': { low: 6.75, high: 10.5 }, 'Salt': 19 };
 function round1(n){ return Math.round(n * 10) / 10; }
 function renderRecipe(){
   const g = Number($('#mpGrams').value) || 0;
@@ -332,9 +332,9 @@ function renderRecipe(){
   rows.push(`<tr><td>Mashed potato</td><td>${round1(g)} g</td></tr>`);
   rows.push(`<tr><td>Potato starch</td><td>${round1(RECIPE_PER_KG['Potato starch'] * scale)} g</td></tr>`);
   rows.push(`<tr><td>Cornflour</td><td>${round1(RECIPE_PER_KG['Cornflour'] * scale)} g</td></tr>`);
-  rows.push(`<tr><td>Sugar</td><td>${round1(RECIPE_PER_KG['Sugar'] * scale)} g</td></tr>`);
-  const saltLow = round1(RECIPE_PER_KG['Salt'].low * scale), saltHigh = round1(RECIPE_PER_KG['Salt'].high * scale);
-  rows.push(`<tr><td>Salt</td><td>${saltLow}–${saltHigh} g</td></tr>`);
+  const sugarLow = round1(RECIPE_PER_KG['Sugar'].low * scale), sugarHigh = round1(RECIPE_PER_KG['Sugar'].high * scale);
+  rows.push(`<tr><td>Sugar</td><td>${sugarLow}–${sugarHigh} g</td></tr>`);
+  rows.push(`<tr><td>Salt</td><td>${round1(RECIPE_PER_KG['Salt'] * scale)} g</td></tr>`);
   $('#recipeBody').innerHTML = rows.join('');
 }
 $('#mpGrams').addEventListener('input', renderRecipe);
